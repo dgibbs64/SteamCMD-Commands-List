@@ -73,6 +73,7 @@ ConVars:
 @bProtobufParseTimeProfile = "0" : Also time each protobuf body parse, so protobuf_parse_stats can report time per size bucket and how much parse time actually moved off the job thread. Off by default - it adds two clock samples per parse.
 @bRefreshDownloadSourcesFrequently = "1" :
 @bRequireOfflineLogonTicket = "1" : If true, a valid offline logon ticket is required when logging in in offline or no connection mode
+@bSSLDirectWSASend = "1" :
 @bScreenshotsLegacyCloudUpload = "0" : If set, use the legacy Steam Cloud upload path for screenshot uploads
 @bShaderClientGetBucketManifestUseWebAPI = "1" :
 @bSiteLicenseAllowCachedClientCredentials = "0" : Allow Steam clients that associate to this site to save username and auth credentials locally
@@ -94,9 +95,11 @@ ConVars:
 @cNetEncryptionHandshakeWorkMax_HighPri = "8000" :
 @cNetEncryptionHandshakeWorkMax_LowPri = "2000" :
 @cNetEncryptionHandshakeWorkMax_MedPri = "4000" :
+@cPartnerUploadChunksInFlight = "4" : Partner upload chunks to POST at once
 @cSecUploadDownloadRates = "300" :
 @cUDPSendRetries = "8" :
 @cbPartnerUploadChunkSize = "1000000" : Chunk size to use for POSTing partner uploads
+@client_simulated_latency_ms = "0" : Add this many ms of fake latency to every non-loopback HTTP request and every message from the CM
 @cloud_testdynamicsyncapp = "0" :
 @csecCSJobSuccessfulRequestTimeWindow = "60" :
 @csecCSRequestProcessorTimeOut = "300" :
@@ -173,6 +176,8 @@ ConVars:
 @nLANPeerMaxConnections = "24" :
 @nLANPeerRateLimitKbps = "0" :
 @nLegalDictionaryUpdateRateInSeconds = "600" :
+@nLogonAppInfoSkipMaxMissingPct = "10" :
+@nLogonAppInfoSkipWaitSec = "30" :
 @nNetConnectionBufferZipLevel = "1" :
 @nParentalSettingsLogLevel = "4" : Control the amount of spew written to the parental log file
 @nPartnerUploadFinalizeTimeoutSecs = "600" : Seconds to timeout the DRM finalize which can be slow as it involves sending to cloud storage
@@ -209,6 +214,7 @@ ConVars:
 @sSteamCmdForcePlatformType = "" : Must be one of: [windows | macos | linux | android]
 @sTrustedLocalContentCacheName = "" : Set this to the machine name where a trusted local Steam download cache is hosted, and we'll use it if available.
 @strCSNoCacheHeader = "no-cache" :
+@test_bAppInfoFakeOutage = "0" : Fake a PICS outage: appinfo update jobs fail, and at logon we forget the newest owned game's appinfo so logon waits on it
 @test_bCloudForceSyncConflict = "0" : If @test_nCloudForceSyncFailureAppID is set, then set this so that the failure case is 'file conflict' instead of generic failure
 @test_nCloudForceSyncFailureAppID = "0" : Set this to a non-zero App ID to test cloud sync failure. The next sync request will fail.
 @uDownloadLANPeerPort = "27038" : If LAN p2p download enabled, will listen on this port for TCP connections from peers. Must be set consistently across all members of the group!
@@ -390,6 +396,7 @@ p2p_connecttimeout = "15" :
 p2p_unusedtimeout = "120" :
 sDepotDownloadFileFilter = "" : only download matching files, eg *.exe;*.dll
 sc_kalman_repeated_sample = "0" :
+serverbrowser_query_by_steamid_through_steam = "1" : Query servers we have no IP for (e.g. SDR) by SteamID through Steam
 spew_controller_loss = "0" :
 steam_controller_force_oobe = "0" :
 testappcloudpaths = "0" :
@@ -443,6 +450,7 @@ async_disconnect : async disconnect
 build_installer : <project file> <target folder> [beta key] [beta pwd]
 ceg_wrap : ceg_wrap <appid> <orig filename> <stripped filename> <strips filename> : upload executable to back end for CEG wrapping
 clear_credentials : Clear cached credentials for current user. The next login will require authentication including an email or mobile confirmation.
+cloud_force_conflict : <appid> - create a real conflict (test file) on the next cloud sync of an app
 cm_force_change : Change CM List
 controller_calibration_stage : controller_calibration_stage <stage> [controller index] - send a calibration stage message to the controller hardware
 download_chunk : download_chunk <appid> <depotid> <sha>: download a single chunk from a depot
@@ -456,6 +464,7 @@ dump_scheduled_functions : usage: "dump_scheduled_functions" Displays internal S
 exit : Stops Steam client console
 find : find substrings in console commands
 force_install_dir : force_install_dir <directory>
+fully_charged_led_level : fully_charged_led_level [controller index] [level [0-3] - send LED level message to the controller hardware
 get_download_throttle :
 help : Show help information
 http_cache_clearall : Delete all data from internal HTTP client and CEF browser
@@ -468,6 +477,7 @@ log_callbacks : usage: "log_callbacks <first callbackID> [last callbackID]
 log_ipc : usage: "log_ipc [counts|verbose|#maxcount] <filter>" Enables IPC logging. Specifying "counts" or "verbose" is optional, defaulting to counts.
 login : <username> [<password>] [<Steam guard code>] - login to Steam
 login_offline : <username> - login to Steam in offline mode
+login_with_pat : file <file> | env <variable_name> - login to Steam using a persistent access token, read from a file or environment variable
 logoff : Disconnect from Steam and revoke saved login information
 logon : see 'login'
 logout : Disconnect from Steam and revoke saved login information
@@ -507,6 +517,7 @@ stats_dump : stats_dump [filter] : dumps matching debug stats
 stats_monitor : stats_monitor <stat name> : monitor a debug stat value
 stats_reset : stats_reset [filter] : set matching stats back to 0
 swarm_get_bucket_manifest : <appid> <bucket_hw_id> <bucket_sw_id> - query Swarm bucket depot manifest, if depot built
+swarm_get_stale_bucket : <bucket_hw_id> <bucket_sw_id> - get a stale Swarm bucket to process
 swarm_shader_compile : <work_dir> <threadCount>
 swarm_shader_download : <work_dir>
 swarm_shader_prepopulate : <work_dir>
